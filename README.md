@@ -142,6 +142,12 @@ without changing the app's UI or request/response shape.
 
 ## Notes / honest limitations (mini project scope)
 
+- **If you retrain the model**, the saved `.joblib` files are tied to the
+  scikit-learn version that trained them. Always retrain with
+  `pip install -r requirements.txt` first so the pinned version matches —
+  mixing scikit-learn versions between training and serving can break
+  `predict_proba` outright (not just print a warning).
+
 - The Bangla training data is small (195 rows) and template-generated —
   good enough to validate the architecture and get strong results on the
   patterns it covers, but real-world Bangla spam is more varied. Treat

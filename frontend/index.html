@@ -3,639 +3,272 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SpamCheck — SMS Spam Detector</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>SMS Spam Checker</title>
 <style>
-  :root {
-    --bg: #0b0d10;
-    --bg-raised: #14171b;
-    --bg-input: #101316;
-    --line: #23282e;
-    --line-soft: #1a1e23;
-    --text: #e7e9ea;
-    --text-dim: #8a929c;
-    --text-faint: #565d66;
-    --accent: #5eead4;
-    --accent-dim: #2dd4bf;
-    --spam: #fb7185;
-    --spam-bg: #2a1316;
-    --spam-line: #5c2027;
-    --ham: #5eead4;
-    --ham-bg: #0e2622;
-    --ham-line: #1d4a40;
-    --mono: 'JetBrains Mono', monospace;
-    --sans: 'Inter', sans-serif;
-    --bn: 'Hind Siliguri', sans-serif;
-  }
-
-  * { box-sizing: border-box; }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    min-height: 100vh;
-  }
-
   body {
-    background-image:
-      radial-gradient(circle at 15% 10%, rgba(94,234,212,0.05), transparent 40%),
-      radial-gradient(circle at 85% 85%, rgba(94,234,212,0.04), transparent 45%);
-  }
-
-  .wrap {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 48px 24px 80px;
-  }
-
-  /* ---------- Header ---------- */
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 40px;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .brand-mark {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    background: linear-gradient(135deg, var(--accent), #14b8a6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--mono);
-    font-weight: 700;
-    font-size: 14px;
-    color: #04231e;
-    flex-shrink: 0;
-  }
-
-  .brand-name {
-    font-family: var(--mono);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  .brand-name span { color: var(--text-faint); font-weight: 400; }
-
-  .lang-toggle {
-    display: flex;
-    background: var(--bg-raised);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 3px;
-    gap: 2px;
-  }
-
-  .lang-btn {
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 500;
-    padding: 6px 12px;
-    border: none;
-    background: transparent;
-    color: var(--text-dim);
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .lang-btn.active {
-    background: var(--accent);
-    color: #04231e;
-  }
-
-  /* ---------- Hero ---------- */
-  .hero {
-    margin-bottom: 36px;
-  }
-
-  .eyebrow {
-    font-family: var(--mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--accent-dim);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .eyebrow::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 8px var(--accent);
+    font-family: Arial, Helvetica, sans-serif;
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 0 16px;
+    color: #222;
+    background: #fff;
   }
 
   h1 {
-    font-size: 30px;
-    line-height: 1.25;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    margin: 0 0 10px;
+    font-size: 22px;
+    margin-bottom: 4px;
   }
 
-  .subhead {
-    color: var(--text-dim);
-    font-size: 15px;
-    line-height: 1.6;
-    max-width: 50ch;
+  p.desc {
+    color: #555;
+    font-size: 14px;
+    margin-top: 0;
+    margin-bottom: 20px;
   }
 
-  /* ---------- Scanner card ---------- */
-  .scanner {
-    background: var(--bg-raised);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    overflow: hidden;
-  }
-
-  .scanner-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--line-soft);
-    background: var(--bg-input);
-  }
-
-  .scanner-head-label {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-faint);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .char-count {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-faint);
+  label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 6px;
   }
 
   textarea {
     width: 100%;
-    min-height: 140px;
-    background: transparent;
-    border: none;
-    outline: none;
-    resize: vertical;
-    color: var(--text);
-    font-family: var(--sans);
+    min-height: 120px;
     font-size: 15px;
-    line-height: 1.6;
-    padding: 18px 16px;
+    font-family: inherit;
+    padding: 10px;
+    border: 1px solid #999;
+    border-radius: 4px;
+    box-sizing: border-box;
+    resize: vertical;
   }
 
-  textarea::placeholder { color: var(--text-faint); }
-
-  .scanner-foot {
+  .row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    border-top: 1px solid var(--line-soft);
-    background: var(--bg-input);
-    gap: 12px;
-  }
-
-  .sample-btns {
-    display: flex;
-    gap: 8px;
+    gap: 10px;
+    margin-top: 12px;
     flex-wrap: wrap;
   }
 
-  .sample-btn {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-dim);
-    background: transparent;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 5px 10px;
-    cursor: pointer;
-    transition: all 0.15s ease;
+  select {
+    font-size: 14px;
+    padding: 6px 8px;
   }
 
-  .sample-btn:hover {
-    border-color: var(--accent-dim);
-    color: var(--accent);
-  }
-
-  .check-btn {
-    font-family: var(--mono);
-    font-weight: 700;
-    font-size: 13px;
-    background: var(--accent);
-    color: #04231e;
+  button {
+    font-size: 15px;
+    padding: 8px 18px;
     border: none;
-    border-radius: 8px;
-    padding: 11px 22px;
+    background: #2563eb;
+    color: #fff;
+    border-radius: 4px;
     cursor: pointer;
-    white-space: nowrap;
-    transition: transform 0.1s ease, opacity 0.15s ease;
-    flex-shrink: 0;
   }
 
-  .check-btn:hover { opacity: 0.9; }
-  .check-btn:active { transform: scale(0.98); }
-  .check-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+  button:hover { background: #1d4ed8; }
+  button:disabled { background: #999; cursor: not-allowed; }
+
+  .examples {
+    margin-top: 8px;
+    font-size: 13px;
   }
 
-  /* ---------- Result ---------- */
-  .result {
-    margin-top: 20px;
-    border-radius: 14px;
-    border: 1px solid var(--line);
-    overflow: hidden;
+  .examples a {
+    color: #2563eb;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-right: 12px;
+  }
+
+  #result {
+    margin-top: 24px;
+    padding: 14px 16px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
     display: none;
   }
 
-  .result.visible {
-    display: block;
-    animation: rise 0.35s ease;
+  #result.show { display: block; }
+
+  #result.spam {
+    background: #fdecec;
+    border-color: #e08383;
   }
 
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+  #result.ham {
+    background: #e9f7ec;
+    border-color: #7ec98c;
   }
 
-  .result.is-spam { border-color: var(--spam-line); }
-  .result.is-ham { border-color: var(--ham-line); }
-
-  .result-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 20px;
-  }
-
-  .result.is-spam .result-head { background: var(--spam-bg); }
-  .result.is-ham .result-head { background: var(--ham-bg); }
-
-  .result-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 20px;
-  }
-
-  .result.is-spam .result-icon { background: rgba(251,113,133,0.15); }
-  .result.is-ham .result-icon { background: rgba(94,234,212,0.15); }
-
-  .result-title {
-    font-family: var(--mono);
-    font-weight: 700;
-    font-size: 18px;
-    letter-spacing: -0.01em;
-  }
-
-  .result.is-spam .result-title { color: var(--spam); }
-  .result.is-ham .result-title { color: var(--ham); }
-
-  .result-desc {
-    color: var(--text-dim);
-    font-size: 13px;
-    margin-top: 2px;
-  }
-
-  .result-meter {
-    padding: 16px 20px;
-    background: var(--bg-raised);
-  }
-
-  .meter-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-faint);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 8px;
-  }
-
-  .meter-value {
-    color: var(--text);
-    font-weight: 700;
-  }
-
-  .meter-track {
-    height: 6px;
-    background: var(--line-soft);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-
-  .meter-fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .result.is-spam .meter-fill { background: linear-gradient(90deg, #fb7185, #f43f5e); }
-  .result.is-ham .meter-fill { background: linear-gradient(90deg, var(--accent), #14b8a6); }
-
-  /* ---------- Footer note ---------- */
-  .footnote {
-    margin-top: 28px;
-    font-size: 12.5px;
-    color: var(--text-faint);
-    line-height: 1.6;
-    display: flex;
-    gap: 8px;
-  }
-
-  .footnote .dot {
-    color: var(--accent-dim);
-    flex-shrink: 0;
-  }
-
-  .error-msg {
-    margin-top: 16px;
-    padding: 12px 16px;
-    background: var(--spam-bg);
-    border: 1px solid var(--spam-line);
-    border-radius: 10px;
-    color: var(--spam);
-    font-size: 13px;
-    font-family: var(--mono);
-    display: none;
-  }
-
-  .error-msg.visible { display: block; }
-
-  /* Bangla font handling */
-  [lang="bn"] {
-    font-family: var(--bn);
-  }
-
-  textarea.bn-mode {
-    font-family: var(--bn);
+  #result .label {
+    font-weight: bold;
     font-size: 16px;
   }
 
-  @media (max-width: 540px) {
-    .wrap { padding: 32px 16px 60px; }
-    h1 { font-size: 25px; }
-    .scanner-foot { flex-direction: column; align-items: stretch; }
-    .check-btn { width: 100%; }
+  #result.spam .label { color: #b42323; }
+  #result.ham .label { color: #1e7a34; }
+
+  #result .confidence {
+    font-size: 13px;
+    color: #444;
+    margin-top: 4px;
+  }
+
+  #error {
+    margin-top: 16px;
+    color: #b42323;
+    font-size: 14px;
+    display: none;
+  }
+
+  #error.show { display: block; }
+
+  footer {
+    margin-top: 40px;
+    font-size: 12px;
+    color: #777;
+    border-top: 1px solid #ddd;
+    padding-top: 12px;
   }
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <div class="brand-mark">S</div>
-        <div class="brand-name">SpamCheck <span>/ sms scanner</span></div>
-      </div>
-      <div class="lang-toggle" role="group" aria-label="Interface language">
-        <button class="lang-btn active" data-ui-lang="en">EN</button>
-        <button class="lang-btn" data-ui-lang="bn">বাং</button>
-      </div>
-    </header>
 
-    <div class="hero">
-      <div class="eyebrow" data-i18n="eyebrow">on-device model · no third-party ai api</div>
-      <h1 data-i18n="title">Paste a message. Find out if it's spam.</h1>
-      <p class="subhead" data-i18n="subhead">A small fine-tuned classifier trained on English and Bangla SMS text — runs against a local model, not a hosted AI API.</p>
-    </div>
+<h1>SMS Spam Checker</h1>
+<p class="desc">
+  Paste a message below to check whether it's spam or not.
+  Works for English and Bangla text. Runs on a locally trained model — no
+  message text is sent to any third-party AI service.
+</p>
 
-    <div class="scanner">
-      <div class="scanner-head">
-        <span class="scanner-head-label" data-i18n="inputLabel">message text</span>
-        <span class="char-count"><span id="charCount">0</span> / 2000</span>
-      </div>
-      <textarea id="msgInput" data-i18n-placeholder="placeholder" placeholder="Paste or type an SMS message here…"></textarea>
-      <div class="scanner-foot">
-        <div class="sample-btns">
-          <button class="sample-btn" data-sample="spam-en" data-i18n="sampleSpamEn">try: spam (en)</button>
-          <button class="sample-btn" data-sample="ham-en" data-i18n="sampleHamEn">try: ham (en)</button>
-          <button class="sample-btn" data-sample="spam-bn" data-i18n="sampleSpamBn">try: spam (bn)</button>
-          <button class="sample-btn" data-sample="ham-bn" data-i18n="sampleHamBn">try: ham (bn)</button>
-        </div>
-        <button class="check-btn" id="checkBtn" data-i18n="checkBtn">Check message</button>
-      </div>
-    </div>
+<label for="msg">Message</label>
+<textarea id="msg" placeholder="Paste an SMS message here..."></textarea>
 
-    <div class="error-msg" id="errorMsg"></div>
+<div class="row">
+  <button id="checkBtn">Check Message</button>
+  <select id="langSelect">
+    <option value="en">UI: English</option>
+    <option value="bn">UI: বাংলা</option>
+  </select>
+</div>
 
-    <div class="result" id="result">
-      <div class="result-head">
-        <div class="result-icon" id="resultIcon">⚠</div>
-        <div>
-          <div class="result-title" id="resultTitle">SPAM DETECTED</div>
-          <div class="result-desc" id="resultDesc">This message shows strong spam characteristics.</div>
-        </div>
-      </div>
-      <div class="result-meter">
-        <div class="meter-row">
-          <span data-i18n="confidence">confidence</span>
-          <span class="meter-value" id="confidenceValue">0%</span>
-        </div>
-        <div class="meter-track">
-          <div class="meter-fill" id="meterFill" style="width:0%"></div>
-        </div>
-      </div>
-    </div>
+<div class="examples">
+  <a id="exSpamEn">example: spam (en)</a>
+  <a id="exHamEn">example: ham (en)</a>
+  <a id="exSpamBn">example: spam (bn)</a>
+  <a id="exHamBn">example: ham (bn)</a>
+</div>
 
-    <p class="footnote">
-      <span class="dot">●</span>
-      <span data-i18n="footnote">This is a small classifier trained for a mini project — it won't catch everything. Predictions are made locally by a fine-tuned model, no message text is sent to any third-party AI service.</span>
-    </p>
-  </div>
+<div id="result">
+  <div class="label" id="resultLabel"></div>
+  <div class="confidence" id="resultConfidence"></div>
+</div>
+
+<div id="error"></div>
+
+<footer>
+  Mini project — TF-IDF + Logistic Regression classifier, fine-tuned locally
+  on English and Bangla SMS data. No login required.
+</footer>
 
 <script>
-const API_URL = '/api/predict';
+const API_URL = "/api/predict";
 
-const i18n = {
+const text = {
   en: {
-    eyebrow: 'on-device model · no third-party ai api',
-    title: "Paste a message. Find out if it's spam.",
-    subhead: 'A small fine-tuned classifier trained on English and Bangla SMS text — runs against a local model, not a hosted AI API.',
-    inputLabel: 'message text',
-    placeholder: 'Paste or type an SMS message here…',
-    sampleSpamEn: 'try: spam (en)',
-    sampleHamEn: 'try: ham (en)',
-    sampleSpamBn: 'try: spam (bn)',
-    sampleHamBn: 'try: ham (bn)',
-    checkBtn: 'Check message',
-    checking: 'Checking…',
-    confidence: 'confidence',
-    footnote: "This is a small classifier trained for a mini project — it won't catch everything. Predictions are made locally by a fine-tuned model, no message text is sent to any third-party AI service.",
-    spamTitle: 'SPAM DETECTED',
-    spamDesc: 'This message shows strong spam characteristics.',
-    hamTitle: 'LOOKS LEGITIMATE',
-    hamDesc: 'No strong spam signals found in this message.',
-    emptyError: 'Type or paste a message first.',
-    serverError: 'Could not reach the detection service. Is the backend running?',
+    checkBtn: "Check Message",
+    checking: "Checking...",
+    emptyError: "Please enter a message first.",
+    serverError: "Could not reach the server. Make sure the backend is running.",
+    spamLabel: "SPAM",
+    hamLabel: "NOT SPAM (HAM)",
+    confidence: "Confidence: "
   },
   bn: {
-    eyebrow: 'লোকাল মডেল · কোনো থার্ড-পার্টি এআই এপিআই ব্যবহার হয় না',
-    title: 'একটি মেসেজ পেস্ট করুন। এটি স্প্যাম কিনা জানুন।',
-    subhead: 'ইংরেজি ও বাংলা এসএমএস টেক্সটে প্রশিক্ষিত একটি ছোট ফাইন-টিউনড মডেল — এটি লোকাল মডেলে চলে, কোনো হোস্টেড এআই এপিআই ব্যবহার করে না।',
-    inputLabel: 'মেসেজ টেক্সট',
-    placeholder: 'এখানে একটি এসএমএস মেসেজ পেস্ট বা টাইপ করুন…',
-    sampleSpamEn: 'উদাহরণ: স্প্যাম (en)',
-    sampleHamEn: 'উদাহরণ: হ্যাম (en)',
-    sampleSpamBn: 'উদাহরণ: স্প্যাম (bn)',
-    sampleHamBn: 'উদাহরণ: হ্যাম (bn)',
-    checkBtn: 'মেসেজ চেক করুন',
-    checking: 'চেক হচ্ছে…',
-    confidence: 'নিশ্চয়তা',
-    footnote: 'এটি একটি মিনি প্রজেক্টের জন্য তৈরি ছোট ক্লাসিফায়ার — এটি সব কিছু ধরতে পারবে না। পূর্বাভাস লোকাল ফাইন-টিউনড মডেল দ্বারা করা হয়, কোনো মেসেজ টেক্সট কোনো থার্ড-পার্টি এআই সার্ভিসে পাঠানো হয় না।',
-    spamTitle: 'স্প্যাম শনাক্ত হয়েছে',
-    spamDesc: 'এই মেসেজে স্প্যামের শক্তিশালী বৈশিষ্ট্য পাওয়া গেছে।',
-    hamTitle: 'বৈধ মনে হচ্ছে',
-    hamDesc: 'এই মেসেজে কোনো শক্তিশালী স্প্যাম সংকেত পাওয়া যায়নি।',
-    emptyError: 'প্রথমে একটি মেসেজ টাইপ বা পেস্ট করুন।',
-    serverError: 'ডিটেকশন সার্ভিসে পৌঁছানো যায়নি। ব্যাকএন্ড চালু আছে কি?',
+    checkBtn: "মেসেজ চেক করুন",
+    checking: "চেক হচ্ছে...",
+    emptyError: "অনুগ্রহ করে একটি মেসেজ লিখুন।",
+    serverError: "সার্ভারে সংযোগ করা যায়নি। ব্যাকএন্ড চালু আছে কিনা দেখুন।",
+    spamLabel: "স্প্যাম",
+    hamLabel: "স্প্যাম নয় (হ্যাম)",
+    confidence: "নিশ্চয়তা: "
   }
 };
 
-const samples = {
-  'spam-en': "Congratulations! You've won a $1000 Walmart gift card. Click here to claim now: bit.ly/claim-prize",
-  'ham-en': "Hey, are we still meeting for lunch tomorrow at 1pm?",
-  'spam-bn': "অভিনন্দন! আপনি ৫০,০০০ টাকা জিতেছেন। দাবি করতে এখনই কল করুন এই নাম্বারে 01712345678",
-  'ham-bn': "আজকে অফিস থেকে ফিরতে একটু দেরি হবে, চিন্তা করো না।",
+const examples = {
+  spamEn: "Congratulations! You've won a $1000 gift card. Click here to claim now: bit.ly/claim-prize",
+  hamEn: "Hey, are we still meeting for lunch tomorrow at 1pm?",
+  spamBn: "অভিনন্দন! আপনি ৫০,০০০ টাকা জিতেছেন। দাবি করতে এখনই কল করুন 01712345678",
+  hamBn: "আজকে অফিস থেকে ফিরতে একটু দেরি হবে, চিন্তা করো না।"
 };
 
-let currentUiLang = 'en';
+let lang = "en";
 
-function applyI18n() {
-  const dict = i18n[currentUiLang];
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (dict[key]) el.textContent = dict[key];
-  });
-  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    if (dict[key]) el.setAttribute('placeholder', dict[key]);
-  });
-  document.documentElement.lang = currentUiLang;
-}
+const msgEl = document.getElementById("msg");
+const checkBtn = document.getElementById("checkBtn");
+const langSelect = document.getElementById("langSelect");
+const resultEl = document.getElementById("result");
+const resultLabel = document.getElementById("resultLabel");
+const resultConfidence = document.getElementById("resultConfidence");
+const errorEl = document.getElementById("error");
 
-document.querySelectorAll('.lang-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentUiLang = btn.getAttribute('data-ui-lang');
-    applyI18n();
-  });
+langSelect.addEventListener("change", () => {
+  lang = langSelect.value;
+  checkBtn.textContent = text[lang].checkBtn;
 });
 
-const msgInput = document.getElementById('msgInput');
-const charCount = document.getElementById('charCount');
-const checkBtn = document.getElementById('checkBtn');
-const result = document.getElementById('result');
-const resultIcon = document.getElementById('resultIcon');
-const resultTitle = document.getElementById('resultTitle');
-const resultDesc = document.getElementById('resultDesc');
-const confidenceValue = document.getElementById('confidenceValue');
-const meterFill = document.getElementById('meterFill');
-const errorMsg = document.getElementById('errorMsg');
-
-function detectBangla(text) {
-  return /[\u0980-\u09FF]/.test(text);
-}
-
-msgInput.addEventListener('input', () => {
-  const len = msgInput.value.length;
-  charCount.textContent = len;
-  msgInput.classList.toggle('bn-mode', detectBangla(msgInput.value));
-});
-
-document.querySelectorAll('.sample-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const key = btn.getAttribute('data-sample');
-    msgInput.value = samples[key];
-    msgInput.dispatchEvent(new Event('input'));
-    msgInput.focus();
-  });
-});
+document.getElementById("exSpamEn").addEventListener("click", () => { msgEl.value = examples.spamEn; });
+document.getElementById("exHamEn").addEventListener("click", () => { msgEl.value = examples.hamEn; });
+document.getElementById("exSpamBn").addEventListener("click", () => { msgEl.value = examples.spamBn; });
+document.getElementById("exHamBn").addEventListener("click", () => { msgEl.value = examples.hamBn; });
 
 async function checkMessage() {
-  const text = msgInput.value.trim();
-  const dict = i18n[currentUiLang];
-  errorMsg.classList.remove('visible');
-  result.classList.remove('visible');
+  const t = text[lang];
+  const value = msgEl.value.trim();
 
-  if (!text) {
-    errorMsg.textContent = dict.emptyError;
-    errorMsg.classList.add('visible');
+  errorEl.classList.remove("show");
+  resultEl.classList.remove("show", "spam", "ham");
+
+  if (!value) {
+    errorEl.textContent = t.emptyError;
+    errorEl.classList.add("show");
     return;
   }
 
   checkBtn.disabled = true;
-  const originalLabel = checkBtn.textContent;
-  checkBtn.textContent = dict.checking;
+  const originalText = checkBtn.textContent;
+  checkBtn.textContent = t.checking;
 
   try {
     const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: value })
     });
 
-    if (!res.ok) throw new Error('Request failed');
+    if (!res.ok) throw new Error("Request failed");
     const data = await res.json();
 
-    const isSpam = data.is_spam;
-    const confidencePct = Math.round(data.confidence * 100);
-
-    result.classList.remove('is-spam', 'is-ham');
-    result.classList.add(isSpam ? 'is-spam' : 'is-ham');
-    resultIcon.textContent = isSpam ? '⚠' : '✓';
-    resultTitle.textContent = isSpam ? dict.spamTitle : dict.hamTitle;
-    resultDesc.textContent = isSpam ? dict.spamDesc : dict.hamDesc;
-    confidenceValue.textContent = confidencePct + '%';
-    meterFill.style.width = '0%';
-    requestAnimationFrame(() => {
-      meterFill.style.width = confidencePct + '%';
-    });
-    result.classList.add('visible');
+    resultEl.classList.add("show", data.is_spam ? "spam" : "ham");
+    resultLabel.textContent = data.is_spam ? t.spamLabel : t.hamLabel;
+    resultConfidence.textContent = t.confidence + Math.round(data.confidence * 100) + "%";
   } catch (err) {
-    errorMsg.textContent = dict.serverError;
-    errorMsg.classList.add('visible');
+    errorEl.textContent = t.serverError;
+    errorEl.classList.add("show");
   } finally {
     checkBtn.disabled = false;
-    checkBtn.textContent = originalLabel;
+    checkBtn.textContent = originalText;
   }
 }
 
-checkBtn.addEventListener('click', checkMessage);
-msgInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-    checkMessage();
-  }
+checkBtn.addEventListener("click", checkMessage);
+msgEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) checkMessage();
 });
-
-applyI18n();
 </script>
+
 </body>
 </html>
